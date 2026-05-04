@@ -1,0 +1,1650 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>同城跑腿 - 任务接单平台</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        header {
+            text-align: center;
+            margin-bottom: 30px;
+            color: white;
+        }
+
+        header h1 {
+            font-size: 2.5rem;
+            margin-bottom: 10px;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.2);
+        }
+
+        header p {
+            font-size: 1.1rem;
+            opacity: 0.9;
+        }
+
+        .card {
+            background: white;
+            border-radius: 16px;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.1);
+            padding: 24px;
+            margin-bottom: 20px;
+        }
+
+        .card-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+            padding-bottom: 15px;
+            border-bottom: 1px solid #eee;
+        }
+
+        .card-header h2 {
+            font-size: 1.3rem;
+            color: #333;
+        }
+
+        .btn {
+            padding: 10px 20px;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 14px;
+            font-weight: 600;
+            transition: all 0.3s ease;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 20px rgba(102, 126, 234, 0.4);
+        }
+
+        .btn-success {
+            background: linear-gradient(135deg, #11998e 0%, #38ef7d 100%);
+            color: white;
+        }
+
+        .btn-success:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 20px rgba(17, 153, 142, 0.4);
+        }
+
+        .btn-danger {
+            background: linear-gradient(135deg, #eb3349 0%, #f45c43 100%);
+            color: white;
+        }
+
+        .btn-danger:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 20px rgba(235, 51, 73, 0.4);
+        }
+
+        .btn-warning {
+            background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+            color: white;
+        }
+
+        .btn-warning:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 20px rgba(240, 147, 251, 0.4);
+        }
+
+        .btn-secondary {
+            background: #f5f5f5;
+            color: #666;
+        }
+
+        .btn-secondary:hover {
+            background: #e5e5e5;
+        }
+
+        .btn-sm {
+            padding: 6px 14px;
+            font-size: 13px;
+        }
+
+        .btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+            transform: none !important;
+        }
+
+        .form-group {
+            margin-bottom: 16px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 6px;
+            font-weight: 600;
+            color: #333;
+            font-size: 14px;
+        }
+
+        .form-group input,
+        .form-group select,
+        .form-group textarea {
+            width: 100%;
+            padding: 12px 16px;
+            border: 2px solid #e5e5e5;
+            border-radius: 8px;
+            font-size: 14px;
+            transition: border-color 0.3s ease;
+        }
+
+        .form-group input:focus,
+        .form-group select:focus,
+        .form-group textarea:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+
+        .form-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 16px;
+        }
+
+        .form-checkbox {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            padding: 12px;
+            background: #fff3cd;
+            border-radius: 8px;
+            border: 1px solid #ffeaa7;
+        }
+
+        .form-checkbox input[type="checkbox"] {
+            width: 20px;
+            height: 20px;
+            cursor: pointer;
+        }
+
+        .form-checkbox label {
+            margin: 0;
+            color: #856404;
+        }
+
+        .status-badge {
+            display: inline-block;
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 600;
+        }
+
+        .status-pending {
+            background: #fff3cd;
+            color: #856404;
+        }
+
+        .status-accepted {
+            background: #cce5ff;
+            color: #004085;
+        }
+
+        .status-completed {
+            background: #d4edda;
+            color: #155724;
+        }
+
+        .urgent-badge {
+            background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+            color: white;
+            padding: 2px 8px;
+            border-radius: 4px;
+            font-size: 11px;
+            font-weight: 700;
+            animation: pulse 2s infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.7; }
+        }
+
+        .rating-stars {
+            display: flex;
+            gap: 4px;
+        }
+
+        .rating-stars .star {
+            color: #ffc107;
+            font-size: 16px;
+        }
+
+        .rating-stars .star.empty {
+            color: #ddd;
+        }
+
+        .task-list {
+            display: grid;
+            gap: 16px;
+        }
+
+        .task-item {
+            border: 1px solid #e5e5e5;
+            border-radius: 12px;
+            padding: 20px;
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .task-item.urgent {
+            border-left: 4px solid #f5576c;
+        }
+
+        .task-item:hover {
+            border-color: #667eea;
+            transform: translateY(-2px);
+            box-shadow: 0 5px 20px rgba(0,0,0,0.08);
+        }
+
+        .task-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            margin-bottom: 12px;
+        }
+
+        .task-title-row {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .task-title {
+            font-size: 18px;
+            font-weight: 700;
+            color: #333;
+        }
+
+        .task-price {
+            font-size: 20px;
+            font-weight: 700;
+            color: #11998e;
+        }
+
+        .task-price .original {
+            font-size: 14px;
+            color: #999;
+            text-decoration: line-through;
+            margin-right: 4px;
+        }
+
+        .task-meta {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin-bottom: 12px;
+        }
+
+        .task-type {
+            background: #f0f0f0;
+            padding: 4px 10px;
+            border-radius: 6px;
+            font-size: 12px;
+            font-weight: 600;
+            color: #666;
+        }
+
+        .task-rating {
+            display: flex;
+            align-items: center;
+            gap: 4px;
+            font-size: 12px;
+            color: #888;
+        }
+
+        .task-location {
+            display: flex;
+            gap: 8px;
+            margin-bottom: 12px;
+            font-size: 14px;
+            color: #555;
+        }
+
+        .task-location .start,
+        .task-location .end {
+            display: flex;
+            align-items: center;
+            gap: 4px;
+        }
+
+        .task-location .icon {
+            color: #667eea;
+        }
+
+        .task-contact {
+            display: flex;
+            align-items: center;
+            gap: 4px;
+            margin-bottom: 12px;
+            font-size: 14px;
+            color: #667eea;
+            font-weight: 600;
+        }
+
+        .progress-section {
+            background: #f8f9fa;
+            border-radius: 8px;
+            padding: 16px;
+            margin-bottom: 12px;
+        }
+
+        .progress-info {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 8px;
+            font-size: 14px;
+        }
+
+        .progress-text {
+            color: #667eea;
+            font-weight: 600;
+        }
+
+        .progress-eta {
+            color: #888;
+        }
+
+        .progress-bar {
+            width: 100%;
+            height: 8px;
+            background: #e9ecef;
+            border-radius: 4px;
+            overflow: hidden;
+        }
+
+        .progress-bar-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #667eea 0%, #764ba2 100%);
+            border-radius: 4px;
+            transition: width 0.5s ease;
+        }
+
+        .rating-pending {
+            background: #fff3cd;
+            border-radius: 8px;
+            padding: 12px;
+            margin-bottom: 12px;
+            font-size: 14px;
+            color: #856404;
+        }
+
+        .task-footer {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding-top: 12px;
+            border-top: 1px solid #eee;
+        }
+
+        .task-info {
+            font-size: 13px;
+            color: #888;
+        }
+
+        .task-actions {
+            display: flex;
+            gap: 8px;
+        }
+
+        .tabs {
+            display: flex;
+            gap: 8px;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+        }
+
+        .tab {
+            padding: 10px 20px;
+            background: #f5f5f5;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: 600;
+            color: #666;
+            transition: all 0.3s ease;
+        }
+
+        .tab.active {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+
+        .tab:hover:not(.active) {
+            background: #e5e5e5;
+        }
+
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.5);
+            z-index: 1000;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .modal.active {
+            display: flex;
+        }
+
+        .modal-content {
+            background: white;
+            border-radius: 16px;
+            padding: 30px;
+            max-width: 600px;
+            width: 90%;
+            max-height: 90vh;
+            overflow-y: auto;
+        }
+
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+
+        .modal-header h3 {
+            font-size: 1.5rem;
+            color: #333;
+        }
+
+        .modal-close {
+            background: none;
+            border: none;
+            font-size: 24px;
+            cursor: pointer;
+            color: #888;
+        }
+
+        .rating-modal .stars {
+            display: flex;
+            justify-content: center;
+            gap: 8px;
+            margin: 20px 0;
+        }
+
+        .rating-modal .star-btn {
+            background: none;
+            border: none;
+            font-size: 36px;
+            cursor: pointer;
+            color: #ddd;
+            transition: all 0.2s ease;
+        }
+
+        .rating-modal .star-btn:hover,
+        .rating-modal .star-btn.active {
+            color: #ffc107;
+            transform: scale(1.2);
+        }
+
+        .user-bar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+
+        .user-info {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .user-avatar {
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: 700;
+            font-size: 20px;
+        }
+
+        .user-name {
+            font-weight: 600;
+            color: white;
+            font-size: 16px;
+        }
+
+        .user-role {
+            font-size: 12px;
+            color: rgba(255,255,255,0.8);
+        }
+
+        .user-rating {
+            display: flex;
+            align-items: center;
+            gap: 4px;
+            margin-top: 4px;
+        }
+
+        .user-rating .score {
+            color: #ffc107;
+            font-weight: 600;
+        }
+
+        .user-rating .count {
+            color: rgba(255,255,255,0.7);
+            font-size: 12px;
+        }
+
+        .restricted-badge {
+            background: #f5576c;
+            color: white;
+            padding: 2px 8px;
+            border-radius: 4px;
+            font-size: 11px;
+            font-weight: 700;
+            margin-top: 4px;
+            display: inline-block;
+        }
+
+        .refresh-btn {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .refresh-btn .icon {
+            transition: transform 0.3s ease;
+        }
+
+        .refresh-btn.refreshing .icon {
+            animation: spin 1s linear infinite;
+        }
+
+        @keyframes spin {
+            from { transform: rotate(0deg); }
+            to { transform: rotate(360deg); }
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 40px 20px;
+            color: #888;
+        }
+
+        .empty-state .icon {
+            font-size: 48px;
+            margin-bottom: 16px;
+        }
+
+        .toast {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            padding: 16px 24px;
+            border-radius: 8px;
+            color: white;
+            font-weight: 600;
+            z-index: 2000;
+            transform: translateX(120%);
+            transition: transform 0.3s ease;
+        }
+
+        .toast.show {
+            transform: translateX(0);
+        }
+
+        .toast.success {
+            background: linear-gradient(135deg, #11998e 0%, #38ef7d 100%);
+        }
+
+        .toast.error {
+            background: linear-gradient(135deg, #eb3349 0%, #f45c43 100%);
+        }
+
+        .group-title {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            margin-bottom: 12px;
+            margin-top: 24px;
+            font-weight: 700;
+            font-size: 15px;
+        }
+
+        .group-title:first-child {
+            margin-top: 0;
+        }
+
+        .group-pending { color: #856404; }
+        .group-accepted { color: #004085; }
+        .group-completed { color: #155724; }
+
+        .group-count {
+            background: #f0f0f0;
+            padding: 2px 8px;
+            border-radius: 10px;
+            font-size: 12px;
+            font-weight: 600;
+        }
+
+        .search-box {
+            margin-bottom: 16px;
+        }
+
+        .search-box input {
+            width: 100%;
+            padding: 12px 20px;
+            border: 2px solid #e5e5e5;
+            border-radius: 25px;
+            font-size: 14px;
+            transition: all 0.3s ease;
+        }
+
+        .search-box input:focus {
+            outline: none;
+            border-color: #667eea;
+            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+        }
+
+        .task-detail-modal .detail-row {
+            display: flex;
+            padding: 12px 0;
+            border-bottom: 1px solid #eee;
+        }
+
+        .task-detail-modal .detail-label {
+            width: 100px;
+            font-weight: 600;
+            color: #666;
+        }
+
+        .task-detail-modal .detail-value {
+            flex: 1;
+            color: #333;
+        }
+
+        @media (max-width: 768px) {
+            .form-row {
+                grid-template-columns: 1fr;
+            }
+
+            .task-footer {
+                flex-direction: column;
+                gap: 12px;
+                align-items: flex-start;
+            }
+
+            .task-actions {
+                width: 100%;
+            }
+
+            .task-actions .btn {
+                flex: 1;
+                text-align: center;
+            }
+
+            header h1 {
+                font-size: 1.8rem;
+            }
+
+            .user-bar {
+                flex-direction: column;
+                gap: 16px;
+                align-items: flex-start;
+            }
+
+            .tabs {
+                overflow-x: auto;
+                padding-bottom: 8px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>🏃 同城跑腿</h1>
+            <p>轻松发布任务，快速接单赚钱</p>
+        </header>
+
+        <div id="auth-section" class="card">
+            <div class="card-header">
+                <h2>登录 / 注册</h2>
+            </div>
+            <div class="tabs">
+                <button class="tab active" onclick="switchAuthTab('login')">登录</button>
+                <button class="tab" onclick="switchAuthTab('register')">注册</button>
+            </div>
+
+            <form id="login-form" onsubmit="handleLogin(event)">
+                <div class="form-group">
+                    <label>用户名</label>
+                    <input type="text" id="login-username" required placeholder="输入用户名">
+                </div>
+                <div class="form-group">
+                    <label>密码</label>
+                    <input type="password" id="login-password" required placeholder="输入密码">
+                </div>
+                <button type="submit" class="btn btn-primary" style="width: 100%;">登录</button>
+                <p style="margin-top: 12px; font-size: 13px; color: #888;">
+                    演示账号: demo_publisher / 123456 或 demo_runner / 123456<br>
+                    低评分受限账号: low_rated_runner / 123456
+                </p>
+            </form>
+
+            <form id="register-form" style="display: none;" onsubmit="handleRegister(event)">
+                <div class="form-group">
+                    <label>用户名</label>
+                    <input type="text" id="register-username" required placeholder="输入用户名">
+                </div>
+                <div class="form-group">
+                    <label>密码</label>
+                    <input type="password" id="register-password" required placeholder="输入密码">
+                </div>
+                <div class="form-group">
+                    <label>角色</label>
+                    <select id="register-role">
+                        <option value="runner">跑腿者（接单赚钱，初始评分5.0）</option>
+                        <option value="publisher">发布者（发布任务）</option>
+                    </select>
+                </div>
+                <button type="submit" class="btn btn-primary" style="width: 100%;">注册</button>
+            </form>
+        </div>
+
+        <div id="main-section" style="display: none;">
+            <div class="card" style="background: rgba(255,255,255,0.95);">
+                <div class="user-bar">
+                    <div class="user-info">
+                        <div class="user-avatar" id="user-avatar">U</div>
+                        <div>
+                            <div class="user-name" id="user-name">用户名</div>
+                            <div class="user-role" id="user-role">角色</div>
+                            <div class="user-rating">
+                                <span class="score">⭐ <span id="user-rating-score">5.0</span></span>
+                                <span class="count">(<span id="user-rating-count">0</span>次评价)</span>
+                            </div>
+                            <span id="user-restricted" class="restricted-badge" style="display: none;">⚠️ 抢单受限</span>
+                        </div>
+                    </div>
+                    <div style="display: flex; gap: 8px; flex-wrap: wrap;">
+                        <button class="btn btn-secondary refresh-btn" id="refresh-btn" onclick="refreshTasks()">
+                            <span class="icon">🔄</span> 刷新
+                        </button>
+                        <button class="btn btn-primary" id="publish-btn" onclick="openPublishModal()">
+                            ➕ 发布任务
+                        </button>
+                        <button class="btn btn-secondary" onclick="logout()">退出</button>
+                    </div>
+                </div>
+            </div>
+
+            <div class="card">
+                <div class="card-header">
+                    <h2>任务列表</h2>
+                </div>
+                <div class="tabs">
+                    <button class="tab active" data-tab="all" onclick="filterTasks('all')">全部任务</button>
+                    <button class="tab" data-tab="pending" onclick="filterTasks('pending')">待接单</button>
+                    <button class="tab" data-tab="accepted" onclick="filterTasks('accepted')">进行中</button>
+                    <button class="tab" data-tab="completed" onclick="filterTasks('completed')">已完成</button>
+                    <button class="tab" data-tab="my" onclick="filterTasks('my')">我的任务</button>
+                </div>
+                <div class="search-box">
+                    <input type="text" id="search-input" placeholder="🔍 搜索任务（标题、地点、类型）" oninput="handleSearch()">
+                </div>
+                <div class="task-list" id="task-list"></div>
+            </div>
+        </div>
+    </div>
+
+    <div class="modal" id="publish-modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>发布新任务</h3>
+                <button class="modal-close" onclick="closePublishModal()">&times;</button>
+            </div>
+            <form id="publish-form" onsubmit="handlePublish(event)">
+                <div class="form-group">
+                    <label>任务标题</label>
+                    <input type="text" id="task-title" required placeholder="例如：取快递、买药、送文件">
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>任务类型</label>
+                        <select id="task-type" required>
+                            <option value="取快递">取快递</option>
+                            <option value="买药">买药</option>
+                            <option value="送文件">送文件</option>
+                            <option value="买东西">买东西</option>
+                            <option value="其他">其他</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>基础佣金 (元)</label>
+                        <input type="number" id="task-price" required min="1" step="1" placeholder="例如：20">
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label>起点位置</label>
+                    <input type="text" id="task-start" required placeholder="例如：菜鸟驿站（XX小区店）">
+                </div>
+                <div class="form-group">
+                    <label>终点位置</label>
+                    <input type="text" id="task-end" required placeholder="例如：XX小区3号楼2单元501">
+                </div>
+                <div class="form-group">
+                    <label>联系电话</label>
+                    <input type="tel" id="task-phone" required placeholder="请输入11位手机号，如：13800138000">
+                </div>
+                <div class="form-group">
+                    <div class="form-checkbox">
+                        <input type="checkbox" id="task-urgent" onchange="toggleUrgentFee()">
+                        <label for="task-urgent">🔥 设为紧急任务（加价后优先展示）</label>
+                    </div>
+                </div>
+                <div class="form-group" id="urgent-fee-group" style="display: none;">
+                    <label>加急费用 (元)</label>
+                    <input type="number" id="task-urgent-fee" min="0" step="1" value="10" placeholder="例如：10">
+                    <p style="font-size: 12px; color: #888; margin-top: 4px;">
+                        加急任务会优先显示在列表顶端，吸引更多骑手接单
+                    </p>
+                </div>
+                <div class="form-group">
+                    <label>任务描述 (选填)</label>
+                    <textarea id="task-desc" rows="3" placeholder="补充说明，如：快递单号、物品大小等"></textarea>
+                </div>
+                <button type="submit" class="btn btn-primary" style="width: 100%;">发布任务</button>
+            </form>
+        </div>
+    </div>
+
+    <div class="modal rating-modal" id="rating-modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>评价</h3>
+                <button class="modal-close" onclick="closeRatingModal()">&times;</button>
+            </div>
+            <div style="text-align: center; margin-bottom: 20px;">
+                <p id="rating-target" style="font-size: 16px; color: #333; margin-bottom: 10px;">请为对方评分</p>
+                <div class="stars" id="rating-stars"></div>
+                <p id="rating-text" style="color: #888; margin-top: 10px;">点击星星评分</p>
+            </div>
+            <div class="form-group">
+                <label>评价内容 (选填)</label>
+                <textarea id="rating-comment" rows="3" placeholder="写下您的评价..."></textarea>
+            </div>
+            <button class="btn btn-primary" style="width: 100%;" onclick="submitRating()">提交评价</button>
+        </div>
+    </div>
+
+    <div class="modal task-detail-modal" id="detail-modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3 id="detail-title">任务详情</h3>
+                <button class="modal-close" onclick="closeDetailModal()">&times;</button>
+            </div>
+            <div id="detail-content"></div>
+        </div>
+    </div>
+
+    <div class="toast" id="toast"></div>
+
+    <script>
+        const API_BASE = '';
+        let currentUser = null;
+        let sessionId = null;
+        let currentFilter = 'all';
+        let searchKeyword = '';
+        let tasks = [];
+        let autoRefreshInterval = null;
+        let currentRatingTaskId = null;
+        let currentRatingScore = 0;
+        let locationUpdateIntervals = {};
+
+        function showToast(message, type = 'success') {
+            const toast = document.getElementById('toast');
+            toast.textContent = message;
+            toast.className = `toast ${type} show`;
+            setTimeout(() => {
+                toast.classList.remove('show');
+            }, 3000);
+        }
+
+        function renderStars(score, clickable = false, containerId = null) {
+            let html = '';
+            for (let i = 1; i <= 5; i++) {
+                const filled = i <= score;
+                if (clickable && containerId) {
+                    html += `<button class="star-btn ${filled ? 'active' : ''}" data-score="${i}" onclick="setRating(${i})">★</button>`;
+                } else {
+                    html += `<span class="star ${filled ? '' : 'empty'}">★</span>`;
+                }
+            }
+            if (containerId) {
+                document.getElementById(containerId).innerHTML = html;
+            }
+            return html;
+        }
+
+        function setRating(score) {
+            currentRatingScore = score;
+            renderStars(score, true, 'rating-stars');
+            const texts = ['', '非常差', '较差', '一般', '满意', '非常满意'];
+            document.getElementById('rating-text').textContent = texts[score] || '点击星星评分';
+        }
+
+        function switchAuthTab(type) {
+            const tabs = document.querySelectorAll('#auth-section .tab');
+            tabs.forEach(t => t.classList.remove('active'));
+            event.target.classList.add('active');
+
+            if (type === 'login') {
+                document.getElementById('login-form').style.display = 'block';
+                document.getElementById('register-form').style.display = 'none';
+            } else {
+                document.getElementById('login-form').style.display = 'none';
+                document.getElementById('register-form').style.display = 'block';
+            }
+        }
+
+        async function apiRequest(endpoint, method = 'GET', data = null) {
+            const options = {
+                method,
+                headers: {
+                    'Content-Type': 'application/json'
+                }
+            };
+
+            if (sessionId) {
+                options.headers['X-Session-ID'] = sessionId;
+            }
+
+            if (data) {
+                options.body = JSON.stringify(data);
+            }
+
+            try {
+                const response = await fetch(API_BASE + endpoint, options);
+                const result = await response.json();
+                return { ok: response.ok, data: result };
+            } catch (error) {
+                console.error('API Error:', error);
+                return { ok: false, data: { error: '网络错误' } };
+            }
+        }
+
+        async function handleLogin(e) {
+            e.preventDefault();
+            const username = document.getElementById('login-username').value;
+            const password = document.getElementById('login-password').value;
+
+            const result = await apiRequest('/api/login', 'POST', { username, password });
+
+            if (result.ok) {
+                sessionId = result.data.session_id;
+                currentUser = result.data.user;
+                localStorage.setItem('sessionId', sessionId);
+                localStorage.setItem('currentUser', JSON.stringify(currentUser));
+                showToast('登录成功！');
+                showMainSection();
+            } else {
+                showToast(result.data.error || '登录失败', 'error');
+            }
+        }
+
+        async function handleRegister(e) {
+            e.preventDefault();
+            const username = document.getElementById('register-username').value;
+            const password = document.getElementById('register-password').value;
+            const role = document.getElementById('register-role').value;
+
+            const result = await apiRequest('/api/register', 'POST', { username, password, role });
+
+            if (result.ok) {
+                showToast('注册成功！请登录');
+                switchAuthTab('login');
+                document.querySelectorAll('#auth-section .tab')[0].classList.add('active');
+                document.querySelectorAll('#auth-section .tab')[1].classList.remove('active');
+            } else {
+                showToast(result.data.error || '注册失败', 'error');
+            }
+        }
+
+        function logout() {
+            sessionId = null;
+            currentUser = null;
+            localStorage.removeItem('sessionId');
+            localStorage.removeItem('currentUser');
+            if (autoRefreshInterval) {
+                clearInterval(autoRefreshInterval);
+            }
+            for (const taskId in locationUpdateIntervals) {
+                clearInterval(locationUpdateIntervals[taskId]);
+            }
+            locationUpdateIntervals = {};
+            showAuthSection();
+            showToast('已退出登录');
+        }
+
+        function showAuthSection() {
+            document.getElementById('auth-section').style.display = 'block';
+            document.getElementById('main-section').style.display = 'none';
+        }
+
+        function showMainSection() {
+            document.getElementById('auth-section').style.display = 'none';
+            document.getElementById('main-section').style.display = 'block';
+
+            document.getElementById('user-avatar').textContent = currentUser.username.charAt(0).toUpperCase();
+            document.getElementById('user-name').textContent = currentUser.username;
+            document.getElementById('user-role').textContent = currentUser.role === 'publisher' ? '发布者' : '跑腿者';
+            document.getElementById('user-rating-score').textContent = currentUser.rating_score || 5.0;
+            document.getElementById('user-rating-count').textContent = currentUser.rating_count || 0;
+
+            const restrictedBadge = document.getElementById('user-restricted');
+            if (currentUser.is_restricted) {
+                restrictedBadge.style.display = 'inline-block';
+                restrictedBadge.title = `限制到: ${currentUser.restricted_until || '未知'}`;
+            } else {
+                restrictedBadge.style.display = 'none';
+            }
+
+            refreshTasks();
+            startAutoRefresh();
+        }
+
+        async function refreshTasks() {
+            const refreshBtn = document.getElementById('refresh-btn');
+            refreshBtn.classList.add('refreshing');
+
+            const result = await apiRequest('/api/tasks', 'GET');
+
+            if (result.ok) {
+                tasks = result.data;
+                renderTasks();
+                updateLocationTracking();
+            } else {
+                showToast('加载任务失败', 'error');
+            }
+
+            refreshBtn.classList.remove('refreshing');
+        }
+
+        function updateLocationTracking() {
+            const myAcceptedTasks = tasks.filter(t =>
+                t.status === 'accepted' &&
+                (t.publisher_id === currentUser.id || t.runner_id === currentUser.id)
+            );
+
+            for (const taskId in locationUpdateIntervals) {
+                const stillActive = myAcceptedTasks.some(t => t.id === taskId);
+                if (!stillActive) {
+                    clearInterval(locationUpdateIntervals[taskId]);
+                    delete locationUpdateIntervals[taskId];
+                }
+            }
+
+            for (const task of myAcceptedTasks) {
+                if (!locationUpdateIntervals[task.id]) {
+                    locationUpdateIntervals[task.id] = setInterval(() => {
+                        updateTaskLocation(task.id);
+                    }, 15000);
+                }
+            }
+        }
+
+        async function updateTaskLocation(taskId) {
+            const task = tasks.find(t => t.id === taskId);
+            if (!task || task.runner_id !== currentUser.id) return;
+
+            const result = await apiRequest(`/api/tasks/${taskId}/location/update`, 'POST');
+            if (result.ok) {
+                refreshTasks();
+            }
+        }
+
+        function handleSearch() {
+            searchKeyword = document.getElementById('search-input').value.toLowerCase();
+            renderTasks();
+        }
+
+        function filterTasks(filter) {
+            currentFilter = filter;
+            document.querySelectorAll('.tabs .tab[data-tab]').forEach(tab => {
+                tab.classList.remove('active');
+                if (tab.dataset.tab === filter) {
+                    tab.classList.add('active');
+                }
+            });
+            renderTasks();
+        }
+
+        async function getTaskLocation(taskId) {
+            const result = await apiRequest(`/api/tasks/${taskId}/location`, 'GET');
+            return result.ok ? result.data : null;
+        }
+
+        function renderTasks() {
+            const taskList = document.getElementById('task-list');
+            let filteredTasks = [...tasks];
+
+            if (currentFilter === 'pending') {
+                filteredTasks = filteredTasks.filter(t => t.status === 'pending');
+            } else if (currentFilter === 'accepted') {
+                filteredTasks = filteredTasks.filter(t => t.status === 'accepted');
+            } else if (currentFilter === 'completed') {
+                filteredTasks = filteredTasks.filter(t => t.status === 'completed');
+            } else if (currentFilter === 'my') {
+                filteredTasks = filteredTasks.filter(t =>
+                    t.publisher_id === currentUser.id || t.runner_id === currentUser.id
+                );
+            }
+
+            if (searchKeyword) {
+                filteredTasks = filteredTasks.filter(t =>
+                    t.title.toLowerCase().includes(searchKeyword) ||
+                    t.task_type.toLowerCase().includes(searchKeyword) ||
+                    t.start_location.toLowerCase().includes(searchKeyword) ||
+                    t.end_location.toLowerCase().includes(searchKeyword) ||
+                    (t.description && t.description.toLowerCase().includes(searchKeyword))
+                );
+            }
+
+            if (filteredTasks.length === 0) {
+                taskList.innerHTML = `
+                    <div class="empty-state">
+                        <div class="icon">📭</div>
+                        <p>暂无任务</p>
+                    </div>
+                `;
+                return;
+            }
+
+            const pendingTasks = filteredTasks.filter(t => t.status === 'pending');
+            const acceptedTasks = filteredTasks.filter(t => t.status === 'accepted');
+            const completedTasks = filteredTasks.filter(t => t.status === 'completed');
+
+            let html = '';
+
+            if (pendingTasks.length > 0) {
+                html += `<div class="group-title group-pending">📋 待接单 <span class="group-count">${pendingTasks.length}</span></div>`;
+                html += pendingTasks.map(task => renderTaskCard(task)).join('');
+            }
+
+            if (acceptedTasks.length > 0) {
+                html += `<div class="group-title group-accepted">🏃 进行中 <span class="group-count">${acceptedTasks.length}</span></div>`;
+                html += acceptedTasks.map(task => renderTaskCard(task)).join('');
+            }
+
+            if (completedTasks.length > 0) {
+                html += `<div class="group-title group-completed">✅ 已完成 <span class="group-count">${completedTasks.length}</span></div>`;
+                html += completedTasks.map(task => renderTaskCard(task)).join('');
+            }
+
+            taskList.innerHTML = html;
+        }
+
+        function renderTaskCard(task) {
+            const statusText = {
+                'pending': '待接单',
+                'accepted': '进行中',
+                'completed': '已完成'
+            };
+
+            const statusClass = `status-${task.status}`;
+            const isMyTask = task.publisher_id === currentUser.id;
+            const isMyAccepted = task.runner_id === currentUser.id;
+            const isRelated = isMyTask || isMyAccepted;
+            const canAccept = task.status === 'pending' && !isMyTask;
+            const canComplete = task.status === 'accepted' && isMyAccepted;
+            const canUpdateLocation = task.status === 'accepted' && isMyAccepted;
+
+            const needRatePublisher = task.status === 'completed' && isMyAccepted && !task.runner_rated;
+            const needRateRunner = task.status === 'completed' && isMyTask && !task.publisher_rated;
+
+            let actions = '';
+            if (canAccept) {
+                actions = `<button class="btn btn-success btn-sm" onclick="acceptTask('${task.id}', ${task.version})">抢单</button>`;
+            }
+            if (canComplete) {
+                actions = `<button class="btn btn-primary btn-sm" onclick="completeTask('${task.id}')">标记完成</button>`;
+            }
+            if (canUpdateLocation) {
+                actions = `<button class="btn btn-warning btn-sm" onclick="updateMyLocation('${task.id}')">更新位置</button>` + actions;
+            }
+            if (task.status === 'pending' && isMyTask) {
+                actions = `<button class="btn btn-danger btn-sm" onclick="deleteTask('${task.id}')">删除</button>`;
+            }
+            if (needRatePublisher) {
+                actions = `<button class="btn btn-warning btn-sm" onclick="openRatingModal('${task.id}', 'publisher')">评价发布者</button>`;
+            }
+            if (needRateRunner) {
+                actions = `<button class="btn btn-warning btn-sm" onclick="openRatingModal('${task.id}', 'runner')">评价骑手</button>`;
+            }
+
+            const createdTime = new Date(task.created_at).toLocaleString('zh-CN');
+
+            let priceHtml = `<span class="task-price">¥${task.total_price}</span>`;
+            if (task.is_urgent && task.urgent_extra_fee > 0) {
+                priceHtml = `<span class="task-price"><span class="original">¥${task.price}</span>¥${task.total_price}</span>`;
+            }
+
+            let extraContent = '';
+
+            if (task.status === 'accepted' && isRelated) {
+                extraContent += `
+                    <div class="progress-section">
+                        <div class="progress-info">
+                            <span class="progress-text">📍 位置加载中...</span>
+                            <span class="progress-eta"></span>
+                        </div>
+                        <div class="progress-bar">
+                            <div class="progress-bar-fill" style="width: 0%"></div>
+                        </div>
+                        <button class="btn btn-sm btn-secondary" style="margin-top: 10px;" onclick="viewTaskDetail('${task.id}')">查看详情</button>
+                    </div>
+                `;
+                loadTaskLocationAsync(task.id);
+            }
+
+            if (needRatePublisher || needRateRunner) {
+                extraContent += `<div class="rating-pending">⚠️ 请记得评价对方，评价会影响对方的信用分</div>`;
+            }
+
+            let runnerRatingHtml = '';
+            if (task.runner_rating !== undefined && task.runner_rating !== null) {
+                runnerRatingHtml = `<div class="task-rating">骑手评分: ${renderStars(Math.round(task.runner_rating))}</div>`;
+            }
+
+            let publisherRatingHtml = '';
+            if (task.publisher_rating !== undefined && task.publisher_rating !== null) {
+                publisherRatingHtml = `<div class="task-rating">发布者评分: ${renderStars(Math.round(task.publisher_rating))}</div>`;
+            }
+
+            return `
+                <div class="task-item ${task.is_urgent ? 'urgent' : ''}">
+                    <div class="task-header">
+                        <div>
+                            <div class="task-title-row">
+                                <div class="task-title">${task.title}</div>
+                                ${task.is_urgent ? '<span class="urgent-badge">🔥 加急</span>' : ''}
+                            </div>
+                            <div class="task-meta">
+                                <span class="task-type">${task.task_type}</span>
+                                <span class="status-badge ${statusClass}">${statusText[task.status]}</span>
+                            </div>
+                            ${runnerRatingHtml}
+                            ${publisherRatingHtml}
+                        </div>
+                        ${priceHtml}
+                    </div>
+                    ${task.description ? `<div style="margin-bottom: 12px; font-size: 14px; color: #555;">${task.description}</div>` : ''}
+                    <div class="task-location">
+                        <span class="start"><span class="icon">📍</span> ${task.start_location}</span>
+                        <span>→</span>
+                        <span class="end"><span class="icon">🏁</span> ${task.end_location}</span>
+                    </div>
+                    <div class="task-contact">📞 ${task.contact_phone}</div>
+                    ${extraContent}
+                    <div class="task-footer">
+                        <div class="task-info">
+                            发布者: ${task.publisher_name} | ${createdTime}
+                            ${task.runner_name ? ` | 接单者: ${task.runner_name}` : ''}
+                        </div>
+                        <div class="task-actions">${actions}</div>
+                    </div>
+                </div>
+            `;
+        }
+
+        async function loadTaskLocationAsync(taskId) {
+            const location = await getTaskLocation(taskId);
+            if (location) {
+                updateTaskLocationUI(taskId, location);
+            }
+        }
+
+        function updateTaskLocationUI(taskId, location) {
+            const taskItems = document.querySelectorAll('.task-item');
+            for (const item of taskItems) {
+                const progressSection = item.querySelector('.progress-section');
+                if (progressSection) {
+                    const progressText = progressSection.querySelector('.progress-text');
+                    const progressEta = progressSection.querySelector('.progress-eta');
+                    const progressBar = progressSection.querySelector('.progress-bar-fill');
+
+                    if (progressText) {
+                        progressText.textContent = `📍 ${location.progress_text}`;
+                    }
+                    if (progressEta && location.estimated_minutes_remaining) {
+                        progressEta.textContent = `⏱️ 预计 ${location.estimated_minutes_remaining} 分钟`;
+                    }
+                    if (progressBar) {
+                        progressBar.style.width = `${location.progress_percent}%`;
+                    }
+                }
+            }
+        }
+
+        async function viewTaskDetail(taskId) {
+            const task = tasks.find(t => t.id === taskId);
+            if (!task) return;
+
+            const location = await getTaskLocation(taskId);
+
+            let content = `
+                <div class="detail-row">
+                    <div class="detail-label">任务标题</div>
+                    <div class="detail-value">${task.title} ${task.is_urgent ? '🔥 加急' : ''}</div>
+                </div>
+                <div class="detail-row">
+                    <div class="detail-label">任务类型</div>
+                    <div class="detail-value">${task.task_type}</div>
+                </div>
+                <div class="detail-row">
+                    <div class="detail-label">佣金</div>
+                    <div class="detail-value">¥${task.total_price} ${task.is_urgent ? `(基础¥${task.price} + 加急¥${task.urgent_extra_fee})` : ''}</div>
+                </div>
+                <div class="detail-row">
+                    <div class="detail-label">起点</div>
+                    <div class="detail-value">${task.start_location}</div>
+                </div>
+                <div class="detail-row">
+                    <div class="detail-label">终点</div>
+                    <div class="detail-value">${task.end_location}</div>
+                </div>
+                <div class="detail-row">
+                    <div class="detail-label">联系电话</div>
+                    <div class="detail-value">${task.contact_phone}</div>
+                </div>
+            `;
+
+            if (task.description) {
+                content += `
+                    <div class="detail-row">
+                        <div class="detail-label">任务描述</div>
+                        <div class="detail-value">${task.description}</div>
+                    </div>
+                `;
+            }
+
+            if (location) {
+                content += `
+                    <div class="detail-row">
+                        <div class="detail-label">配送进度</div>
+                        <div class="detail-value">
+                            <div style="margin-bottom: 8px; color: #667eea; font-weight: 600;">${location.progress_text}</div>
+                            <div class="progress-bar" style="margin-bottom: 8px;">
+                                <div class="progress-bar-fill" style="width: ${location.progress_percent}%"></div>
+                            </div>
+                            <div style="color: #888; font-size: 13px;">
+                                进度: ${location.progress_percent.toFixed(1)}%
+                                ${location.estimated_minutes_remaining ? ` | 预计 ${location.estimated_minutes_remaining} 分钟` : ''}
+                            </div>
+                        </div>
+                    </div>
+                `;
+            }
+
+            if (task.runner_name) {
+                content += `
+                    <div class="detail-row">
+                        <div class="detail-label">接单骑手</div>
+                        <div class="detail-value">
+                            ${task.runner_name}
+                            ${task.runner_rating !== undefined ? ` (评分: ${renderStars(Math.round(task.runner_rating))} ${task.runner_rating})` : ''}
+                        </div>
+                    </div>
+                `;
+            }
+
+            content += `
+                <div class="detail-row">
+                    <div class="detail-label">状态</div>
+                    <div class="detail-value">
+                        <span class="status-badge status-${task.status}">
+                            ${task.status === 'pending' ? '待接单' : task.status === 'accepted' ? '进行中' : '已完成'}
+                        </span>
+                    </div>
+                </div>
+            `;
+
+            document.getElementById('detail-title').textContent = '任务详情';
+            document.getElementById('detail-content').innerHTML = content;
+            document.getElementById('detail-modal').classList.add('active');
+        }
+
+        function closeDetailModal() {
+            document.getElementById('detail-modal').classList.remove('active');
+        }
+
+        async function updateMyLocation(taskId) {
+            const result = await apiRequest(`/api/tasks/${taskId}/location/update`, 'POST');
+            if (result.ok) {
+                showToast('位置已更新');
+                refreshTasks();
+            } else {
+                showToast(result.data.error || '更新失败', 'error');
+            }
+        }
+
+        async function acceptTask(taskId, version) {
+            const result = await apiRequest(`/api/tasks/${taskId}/accept`, 'POST', { version: version });
+            if (result.ok) {
+                showToast('抢单成功！');
+                refreshTasks();
+            } else {
+                const errorMsg = result.data.error || '抢单失败';
+                showToast(errorMsg, 'error');
+                if (errorMsg.includes('请刷新')) {
+                    refreshTasks();
+                }
+            }
+        }
+
+        async function completeTask(taskId) {
+            if (!confirm('确定要标记任务为已完成吗？')) return;
+            const result = await apiRequest(`/api/tasks/${taskId}/complete`, 'POST');
+            if (result.ok) {
+                showToast('任务已完成！记得评价对方哦~');
+                refreshTasks();
+            } else {
+                showToast(result.data.error || '操作失败', 'error');
+            }
+        }
+
+        async function deleteTask(taskId) {
+            if (!confirm('确定要删除这个任务吗？')) return;
+            const result = await apiRequest(`/api/tasks/${taskId}`, 'DELETE');
+            if (result.ok) {
+                showToast('任务已删除');
+                refreshTasks();
+            } else {
+                showToast(result.data.error || '删除失败', 'error');
+            }
+        }
+
+        function toggleUrgentFee() {
+            const checkbox = document.getElementById('task-urgent');
+            const feeGroup = document.getElementById('urgent-fee-group');
+            feeGroup.style.display = checkbox.checked ? 'block' : 'none';
+        }
+
+        function openPublishModal() {
+            document.getElementById('publish-modal').classList.add('active');
+        }
+
+        function closePublishModal() {
+            document.getElementById('publish-modal').classList.remove('active');
+            document.getElementById('publish-form').reset();
+            document.getElementById('urgent-fee-group').style.display = 'none';
+        }
+
+        function isValidPhone(phone) {
+            if (!phone) return false;
+            phone = phone.trim();
+            const pattern = /^1[3-9]\d{9}$/;
+            return pattern.test(phone);
+        }
+
+        async function handlePublish(e) {
+            e.preventDefault();
+
+            const contactPhone = document.getElementById('task-phone').value.trim();
+
+            if (!isValidPhone(contactPhone)) {
+                showToast('请输入正确的11位手机号（以1开头）', 'error');
+                return;
+            }
+
+            const isUrgent = document.getElementById('task-urgent').checked;
+            const urgentExtraFee = isUrgent ? parseFloat(document.getElementById('task-urgent-fee').value || 0) : 0;
+
+            const taskData = {
+                title: document.getElementById('task-title').value,
+                task_type: document.getElementById('task-type').value,
+                price: parseFloat(document.getElementById('task-price').value),
+                start_location: document.getElementById('task-start').value,
+                end_location: document.getElementById('task-end').value,
+                contact_phone: contactPhone,
+                is_urgent: isUrgent,
+                urgent_extra_fee: urgentExtraFee,
+                description: document.getElementById('task-desc').value
+            };
+
+            const result = await apiRequest('/api/tasks', 'POST', taskData);
+
+            if (result.ok) {
+                showToast('任务发布成功！');
+                closePublishModal();
+                refreshTasks();
+            } else {
+                showToast(result.data.error || '发布失败', 'error');
+            }
+        }
+
+        function openRatingModal(taskId, targetType) {
+            currentRatingTaskId = taskId;
+            currentRatingScore = 0;
+
+            const task = tasks.find(t => t.id === taskId);
+            let targetName = '';
+            if (targetType === 'publisher') {
+                targetName = task.publisher_name;
+            } else {
+                targetName = task.runner_name;
+            }
+
+            document.getElementById('rating-target').textContent = `请为 ${targetName} 评分`;
+            renderStars(0, true, 'rating-stars');
+            document.getElementById('rating-comment').value = '';
+            document.getElementById('rating-text').textContent = '点击星星评分';
+            document.getElementById('rating-modal').classList.add('active');
+        }
+
+        function closeRatingModal() {
+            document.getElementById('rating-modal').classList.remove('active');
+            currentRatingTaskId = null;
+            currentRatingScore = 0;
+        }
+
+        async function submitRating() {
+            if (currentRatingScore === 0) {
+                showToast('请先点击星星评分', 'error');
+                return;
+            }
+
+            const result = await apiRequest(`/api/tasks/${currentRatingTaskId}/rate`, 'POST', {
+                score: currentRatingScore,
+                comment: document.getElementById('rating-comment').value
+            });
+
+            if (result.ok) {
+                showToast('评价成功！');
+                closeRatingModal();
+
+                const meResult = await apiRequest('/api/user/me', 'GET');
+                if (meResult.ok) {
+                    currentUser = meResult.data;
+                    document.getElementById('user-rating-score').textContent = currentUser.rating_score || 5.0;
+                    document.getElementById('user-rating-count').textContent = currentUser.rating_count || 0;
+                }
+
+                refreshTasks();
+            } else {
+                showToast(result.data.error || '评价失败', 'error');
+            }
+        }
+
+        function startAutoRefresh() {
+            if (autoRefreshInterval) {
+                clearInterval(autoRefreshInterval);
+            }
+            autoRefreshInterval = setInterval(() => {
+                refreshTasks();
+            }, 30000);
+        }
+
+        async function checkSession() {
+            sessionId = localStorage.getItem('sessionId');
+            const savedUser = localStorage.getItem('currentUser');
+
+            if (sessionId && savedUser) {
+                currentUser = JSON.parse(savedUser);
+                const result = await apiRequest('/api/user/me', 'GET');
+                if (result.ok) {
+                    currentUser = result.data;
+                    showMainSection();
+                    return;
+                }
+            }
+            showAuthSection();
+        }
+
+        document.getElementById('publish-modal').addEventListener('click', function(e) {
+            if (e.target === this) closePublishModal();
+        });
+
+        document.getElementById('rating-modal').addEventListener('click', function(e) {
+            if (e.target === this) closeRatingModal();
+        });
+
+        document.getElementById('detail-modal').addEventListener('click', function(e) {
+            if (e.target === this) closeDetailModal();
+        });
+
+        checkSession();
+    </script>
+</body>
+</html>
